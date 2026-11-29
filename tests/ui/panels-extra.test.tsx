@@ -73,9 +73,16 @@ describe("ChoicesPanel", () => {
     expect(container.querySelector(".dose")).toHaveTextContent(
       "About 4.9 cigarettes' worth of PM2.5 (1,358 µg breathed in today).",
     );
+    // Before any change, it shows what full protection would add.
+    expect(screen.getByText("With an N95 and a purifier")).toBeInTheDocument();
+    expect(
+      screen.getByText(/^An N95 and a purifier would cut your dose by a further/),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/These choices cut/)).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Mask you usually wear outside"), "N95 or FFP2");
     await user.click(screen.getByLabelText("We have an air purifier"));
+    // With both, it shows what they saved against no protection.
+    expect(screen.getByText("No mask, no purifier")).toBeInTheDocument();
     expect(screen.getByText(/^These choices cut your dose by/)).toBeInTheDocument();
     expect(await axeViolations(container)).toEqual([]);
   });
@@ -106,7 +113,10 @@ describe("CommutePanel", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("rowheader", { name: "Car (yours)" })).toBeInTheDocument();
     expect(screen.getByText("₹880")).toBeInTheDocument();
-    expect(screen.getAllByRole("row")).toHaveLength(8);
+    // Header plus every way but walking, which 15 km makes too far.
+    expect(screen.getAllByRole("row")).toHaveLength(7);
+    expect(screen.queryByRole("rowheader", { name: "Walk" })).not.toBeInTheDocument();
+    expect(screen.getByText("Left out as too far for a daily trip: Walk.")).toBeInTheDocument();
     expect(await axeViolations(container)).toEqual([]);
   });
 
@@ -114,6 +124,7 @@ describe("CommutePanel", () => {
     render(<CommutePanel household={household()} />);
     expect(screen.getByText(/^You haven't set a commute/)).toBeInTheDocument();
     expect(screen.queryByText("(yours)")).not.toBeInTheDocument();
+    expect(screen.getByText("Left out as too far for a daily trip: Walk.")).toBeInTheDocument();
   });
 });
 

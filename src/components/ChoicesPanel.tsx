@@ -16,6 +16,10 @@ export interface ChoicesPanelProps {
 }
 
 const MAX_MINUTES = 240;
+
+/** The two ends the household's choices are compared against. */
+const UNPROTECTED = { mask: "none", purifier: false } as const;
+const PROTECTED = { mask: "n95", purifier: true } as const;
 /** Where the slider starts when the household spends no time outdoors yet. */
 const STARTING_MINUTES = 60;
 
@@ -54,12 +58,21 @@ export const ChoicesPanel = memo(function ChoicesPanel({ pm25, household }: Choi
     () => dayDose({ outdoorPm25: pm25, outdoorMinutes: minutes, mask, purifier }),
     [pm25, minutes, mask, purifier],
   );
-  const baseline = useMemo(
-    () => dayDose({ outdoorPm25: pm25, outdoorMinutes: minutes, mask: "none", purifier: false }),
-    [pm25, minutes],
+  // Until the household has both protections, show what they would add; after, what they saved.
+  const fullyProtected = mask === "n95" && purifier;
+  const other = useMemo(
+    () =>
+      dayDose({
+        outdoorPm25: pm25,
+        outdoorMinutes: minutes,
+        ...(fullyProtected ? UNPROTECTED : PROTECTED),
+      }),
+    [pm25, minutes, fullyProtected],
   );
-  const cut = reductionPercent(baseline.micrograms, chosen.micrograms);
-  const widest = Math.max(baseline.cigarettes, chosen.cigarettes, 0.1);
+  const cut = fullyProtected
+    ? reductionPercent(other.micrograms, chosen.micrograms)
+    : reductionPercent(chosen.micrograms, other.micrograms);
+  const widest = Math.max(other.cigarettes, chosen.cigarettes, 0.1);
 
   return (
     <section aria-labelledby="choices-heading" className="card choices-card">
@@ -94,9 +107,15 @@ export const ChoicesPanel = memo(function ChoicesPanel({ pm25, household }: Choi
       </p>
       <ul className="dose-bars">
         <DoseBar label={m.choices.asSet} cigarettes={chosen.cigarettes} widest={widest} emphasis />
-        <DoseBar label={m.choices.baseline} cigarettes={baseline.cigarettes} widest={widest} />
+        <DoseBar
+          label={fullyProtected ? m.choices.baseline : m.choices.best}
+          cigarettes={other.cigarettes}
+          widest={widest}
+        />
       </ul>
-      {cut > 0 && <p className="small">{m.choices.cut(cut)}</p>}
+      {cut > 0 && (
+        <p className="small">{fullyProtected ? m.choices.cut(cut) : m.choices.couldCut(cut)}</p>
+      )}
     </section>
   );
 });

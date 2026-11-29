@@ -65,20 +65,23 @@ export function AssistantApp({ aiEnabled }: Readonly<AssistantAppProps>) {
               </section>
             </div>
             <div className="dashboard">
-              {place && (
-                <AirSection
-                  place={place}
-                  status={air.status}
-                  report={report}
-                  aqi={aqi}
-                  error={air.error}
-                  onRetry={() => void loadAir(place)}
-                />
-              )}
-              <section aria-labelledby="household-heading" className="card household-card">
-                <h2 id="household-heading">{m.household.heading}</h2>
-                <HouseholdForm value={household} onChange={setHousehold} />
-              </section>
+              {/* Its own row, so the air card stays in view only beside the household form. */}
+              <div className="dashboard-top">
+                {place && (
+                  <AirSection
+                    place={place}
+                    status={air.status}
+                    report={report}
+                    aqi={aqi}
+                    error={air.error}
+                    onRetry={() => void loadAir(place)}
+                  />
+                )}
+                <section aria-labelledby="household-heading" className="card household-card">
+                  <h2 id="household-heading">{m.household.heading}</h2>
+                  <HouseholdForm value={household} onChange={setHousehold} />
+                </section>
+              </div>
               <PlanSection request={request} />
               {place && report && (
                 <Suspense fallback={null}>

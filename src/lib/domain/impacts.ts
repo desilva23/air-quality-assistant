@@ -20,7 +20,7 @@ import {
   type Household,
   type PrivateVehicle,
 } from "./household";
-import { describeImpact } from "./impact-text";
+import { describeImpact, impactFigures } from "./impact-text";
 import { cleanestWindow, hoursFor, peakHour, usualWindow } from "./timing";
 
 export const IMPACT_IDS = [
@@ -39,6 +39,8 @@ export type ImpactId = (typeof IMPACT_IDS)[number];
 export const ImpactFactSchema = z.object({
   id: z.enum(IMPACT_IDS),
   text: z.string().check(z.maxLength(400)),
+  /** The same numbers, short enough to show large: "−58%", or "19 kg CO₂" and "₹880". */
+  figures: z.array(z.string().check(z.maxLength(24))).check(z.minLength(1), z.maxLength(2)),
 });
 
 export type ImpactFact = z.infer<typeof ImpactFactSchema>;
@@ -206,5 +208,6 @@ export function impactFacts(
   return impactData(household, report).map((data) => ({
     id: data.id,
     text: describeImpact(data, language),
+    figures: impactFigures(data, language),
   }));
 }

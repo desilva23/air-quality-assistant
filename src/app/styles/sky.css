@@ -118,14 +118,23 @@
   max-width: 46rem;
 }
 
-/* Desktop: headline and search on the left, today's reading beside them. Phones
-   keep the order of the page: headline, reading, search. */
+/* Desktop: headline beside today's reading, then the search and example
+   households across the full width, so neither column runs empty. Phones keep
+   the order of the page: headline, reading, search. */
 @media (min-width: 960px) {
   .sky-inner:has(.sky-reading) {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     grid-template-areas:
       "intro reading"
-      "where reading";
+      "where where";
+  }
+
+  .sky-inner:has(.sky-reading) .where {
+    max-width: none;
+  }
+
+  .sky-inner:has(.sky-reading) .place-search {
+    max-width: 46rem;
   }
 
   .sky-inner:has(.sky-reading) .intro {
@@ -233,9 +242,13 @@
   margin: 0;
 }
 
-.dashboard {
+.dashboard,
+.dashboard-top {
   display: grid;
   gap: 1.25rem;
+}
+
+.dashboard {
   padding-bottom: 1rem;
 }
 
@@ -245,9 +258,25 @@
     align-items: start;
   }
 
+  /* The air card and household form share one row, on the dashboard's columns. */
+  .dashboard-top {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+
   .span-all,
   .dashboard:not(:has(.air-card)) .household-card {
     grid-column: 1 / -1;
+  }
+}
+
+/* The household questions run longer than today's air, so on screens tall
+   enough to show the whole air card, it stays in view beside them. */
+@media (min-width: 960px) and (min-height: 820px) {
+  .air-card {
+    position: sticky;
+    top: 1rem;
   }
 }
 

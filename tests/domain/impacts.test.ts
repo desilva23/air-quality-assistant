@@ -41,6 +41,20 @@ describe("impact facts for the Delhi family", () => {
       "One day a week at home instead of commuting saves 82 minutes on the road, about 4.2 kg of CO₂ and ₹180 of petrol.",
     );
   });
+
+  it("gives each impact short figures that match its sentence", () => {
+    const figures = Object.fromEntries(facts.map((fact) => [fact.id, fact.figures]));
+    expect(figures).toEqual({
+      "shift-activity": ["−67%"],
+      "move-indoors": ["−30%"],
+      mask: ["−75%"],
+      purifier: ["−57%"],
+      ventilate: ["2:00 pm"],
+      "commute-switch": ["19 kg CO₂", "₹880"],
+      carpool: ["14 kg CO₂", "₹590"],
+      "remote-day": ["82 min", "4.2 kg CO₂"],
+    });
+  });
 });
 
 describe("impact facts that don't apply", () => {

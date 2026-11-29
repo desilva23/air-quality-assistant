@@ -1,7 +1,7 @@
 # Urban Air Quality Assistant
 
 [![CI](https://github.com/desilva23/air-quality-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/desilva23/air-quality-assistant/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-248%20unit%20%2B%2014%20e2e-2f6b45)
+![Tests](https://img.shields.io/badge/tests-253%20unit%20%2B%2014%20e2e-2f6b45)
 ![Coverage](https://img.shields.io/badge/coverage-100%25-2f6b45)
 ![a11y](https://img.shields.io/badge/axe-0%20violations-2f6b45)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
@@ -11,7 +11,7 @@
 A GenAI assistant for Indian households living through winter smog. It reads **live** air quality for any town in India, then builds the family's day around it: when to go out, how to commute, what to do at home, and the **direct impact of each choice** in numbers the app computes rather than the AI guesses. Everything, the AI's plan included, comes in **English or Tamil (தமிழ்)**.
 
 <p align="center">
-  <img src="docs/screenshots/live-air.jpg" alt="The opening screen for New Delhi: the sky band has turned smoky brown for a Very poor AQI of 323, measured at a CPCB station 3.2 km away, beside the town search and three example households" width="49%" />
+  <img src="docs/screenshots/live-air.jpg" alt="The opening screen for New Delhi: the sky band has turned smoky brown for a Very poor AQI of 323, measured at a CPCB station 3.2 km away, above the town search and four example households" width="49%" />
   <img src="docs/screenshots/plan.jpg" alt="Today's plan for a Delhi family: morning, afternoon and evening actions, each with its reason and computed impact, such as a 67% lower dose from moving the children's play to 2 pm" width="49%" />
 </p>
 
@@ -34,7 +34,7 @@ A parent in Delhi, Noida, Kolkata or Mumbai wakes to an AQI of 300+. Should the 
 - **When you are outdoors** decides the timing. The forecast finds the cleanest waking hour and the cleanest window for your activity's length, and works out how much moving it cuts your dose.
 - **How you travel** decides the swaps. Drivers and riders get the weekly CO₂ and petrol (₹) saving of metro or bus, carpooling and a work-from-home day. Open-air commuters get the mask maths for their minutes outside.
 - **Your home** decides the indoor advice: purifier or not, cooking fuel, smoking.
-- **Every item says why**, and items with a measurable effect carry an **Impact** line with the computed number.
+- **Every item says why**, and items with a measurable effect carry an **Impact** line: the computed figure in large type (such as −67% or 19 kg CO₂ and ₹880), and the sentence that explains it.
 
 ## How the solution works
 
@@ -111,7 +111,8 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   - Masks as typically worn keep out 15% (cloth), 35% (surgical) or 75% (N95, below its 95% lab rating because of fit).
   - Indoor PM2.5 is taken as 70% of outdoor with windows mostly shut, or 30% with a purifier running.
   - Door-to-door speeds are walk 5, cycle 12, scooter 22, auto 18, bus 15, metro 28 and car 22 km/h.
-- **The day's dose** in the what-if panel takes 1.0 m³ of air an hour outdoors (light activity) and 0.5 m³ indoors (resting and sleeping).
+- **The day's dose** in the what-if panel takes 1.0 m³ of air an hour outdoors (light activity) and 0.5 m³ indoors (resting and sleeping). The panel compares the household's choices with an N95 and a purifier, or, once they have both, with no protection.
+- **The commute comparison** leaves out walking beyond 5 km and cycling beyond 15 km each way, as not realistic every day, unless that is how the household already travels.
 - **The cigarette comparison** is Berkeley Earth's rule of thumb: 22 µg/m³ of PM2.5 for a day ≈ one cigarette. The WHO comparison uses its 2021 guideline for the 24-hour mean, 15 µg/m³.
 - **CO₂ factors** come from the India GHG Program's *India Specific Road Transport Emission Factors* (v1.0, 2015):
   - petrol hatchback under 1400 cc: 0.140 kg/km;
@@ -134,7 +135,7 @@ Requires Node 22.
 npm ci
 cp .env.example .env.local   # fill in the two keys; without them the app uses the CAMS model and built-in guidance
 npm run dev                  # http://localhost:3000
-npm run check                # format, strict lint, Knip, typecheck, 248 tests with 100% coverage
+npm run check                # format, strict lint, Knip, typecheck, 253 tests with 100% coverage
 npx playwright install chromium
 npm run test:e2e             # production build in Chromium: journeys, Tamil, CSP, axe in light and dark, 320 px reflow
 ```
@@ -181,7 +182,7 @@ Every phrase of the brief maps to a feature in [What it does](#what-it-does). Li
 
 ### Testing
 
-- **Unit and integration:** 248 Vitest tests across the domain, air data, AI, server, client, UI, language and hygiene suites. The gate is 100% statement, branch, function and line coverage, enforced in CI.
+- **Unit and integration:** 253 Vitest tests across the domain, air data, AI, server, client, UI, language and hygiene suites. The gate is 100% statement, branch, function and line coverage, enforced in CI.
 - **Accessibility in tests:** axe runs in the component tests.
 - **Browser:** 14 Playwright tests on the production build cover the journeys, the map and simulators, the whole journey in Tamil, personalisation, persistence, CSP and headers, API refusals, axe in light and dark, and 320 px reflow.
 
@@ -207,7 +208,7 @@ Details are in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 | Code quality | strictTypeChecked and SonarJS with zero findings; no casts, `any` or non-null assertions; files under 250 lines; pure domain; shared Zod contracts; typed errors | `src/lib/domain`, `src/lib/client/api.ts`, `eslint.config.mjs`, `tests/quality/hygiene.test.ts`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Security | Server-only keys, same-origin + shared rate limit + size cap + Zod on every route, CSP nonce, prompt fencing, code-only errors, CodeQL | [SECURITY.md](SECURITY.md), `src/proxy.ts`, `src/lib/server/` |
 | Efficiency | Redis cache with `X-Cache: HIT`, parallel upstream calls with timeouts, AI only on request, memoised and lazy UI, Zod Mini in the browser | `src/lib/server/stores.ts`, `src/lib/air/report.ts`, `src/components/AssistantApp.tsx`, `src/lib/zod.ts` |
-| Testing | 248 unit and integration tests, 100% coverage enforced, 14 Playwright tests with axe, including the whole journey in Tamil | [docs/TESTING.md](docs/TESTING.md), `tests/`, `e2e/` |
+| Testing | 253 unit and integration tests, 100% coverage enforced, 14 Playwright tests with axe, including the whole journey in Tamil | [docs/TESTING.md](docs/TESTING.md), `tests/`, `e2e/` |
 | Accessibility | WCAG 2.2 AA target, axe in jsdom and Chromium (light and dark), reflow, preferences | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), `src/app/styles/preferences.css` |
 | Problem statement alignment | Live data for any town in India, personal routines, indoor tips, alternatives, computed impacts, a what-if simulator, and English and Tamil | [What it does](#what-it-does), `src/lib/domain/impacts.ts`, `src/lib/domain/choices.ts`, `src/lib/i18n` |
 

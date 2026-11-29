@@ -1,10 +1,11 @@
 "use client";
 
 import { memo, useId, useMemo } from "react";
-import { compareModes } from "@/lib/domain/choices";
+import { compareModes, tooFarModes } from "@/lib/domain/choices";
 import { formatKg, formatRupees } from "@/lib/domain/emissions";
 import type { Household } from "@/lib/domain/household";
-import { useLabels, useMessages } from "./i18n";
+import { listPhrase } from "@/lib/i18n/labels";
+import { useLabels, useLanguage, useMessages } from "./i18n";
 
 export interface CommutePanelProps {
   household: Household;
@@ -18,12 +19,14 @@ const SAMPLE_DAYS = 5;
 export const CommutePanel = memo(function CommutePanel({ household }: CommutePanelProps) {
   const { commute: c, household: h } = useMessages();
   const labels = useLabels();
+  const language = useLanguage();
   const captionId = useId();
   const { mode, distanceKm, daysPerWeek } = household.commute;
   const commuting = mode !== "none" && distanceKm > 0 && daysPerWeek > 0;
   const km = commuting ? distanceKm : SAMPLE_KM;
   const days = commuting ? daysPerWeek : SAMPLE_DAYS;
-  const rows = useMemo(() => compareModes(km, days), [km, days]);
+  const rows = useMemo(() => compareModes(km, days, mode), [km, days, mode]);
+  const tooFar = tooFarModes(km, mode).map((far) => labels.mode[far]);
   const most = Math.max(...rows.map((row) => row.kgPerWeek));
 
   return (
@@ -65,6 +68,7 @@ export const CommutePanel = memo(function CommutePanel({ household }: CommutePan
           </tbody>
         </table>
       </div>
+      {tooFar.length > 0 && <p className="small">{c.tooFar(listPhrase(tooFar, language))}</p>}
     </section>
   );
 });

@@ -30,10 +30,6 @@
 }
 
 @media (min-width: 760px) {
-  .routine {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .plan-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -68,6 +64,34 @@
 }
 .part-severe {
   --part-band: var(--aqi-severe);
+}
+
+/* Wider screens read the day top to bottom: each part is a row, its name and
+   forecast on the left, its actions side by side on the right. */
+@media (min-width: 760px) {
+  .part {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+    border-top: 0;
+    border-left: 5px solid var(--part-band);
+  }
+
+  .part .plan-items {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .part .plan-items li {
+    border-top: 0;
+    padding: 0;
+    /* A lone action in a row keeps a readable line length. */
+    max-width: 44rem;
+  }
 }
 
 .part h4 {
@@ -108,20 +132,55 @@
   margin-bottom: 0.3rem;
 }
 
+/* The computed number first and large, the sentence that explains it beside. */
 .impact {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-  margin: 0.5rem 0 0;
-  padding: 0.55rem 0.7rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  margin: 0.6rem 0 0;
+  padding: 0.65rem 0.85rem;
   border-radius: 10px;
   background: var(--leaf-soft);
   font-size: 0.95rem;
 }
 
-.impact .icon {
+.impact-figures {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.1;
   color: var(--leaf);
-  margin-top: 0.1rem;
+  white-space: nowrap;
+}
+
+.impact-figures span:first-child {
+  font-size: 1.65rem;
+}
+
+.impact-figures span + span {
+  font-size: 1.05rem;
+}
+
+.impact-text {
+  margin: 0;
+}
+
+/* Phones: figures on one line above the sentence, so the sentence keeps its width. */
+@media (max-width: 479px) {
+  .impact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .impact-figures {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+  }
 }
 
 .impact-label {

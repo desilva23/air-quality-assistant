@@ -268,3 +268,15 @@ h3[tabindex="-1"]:focus {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Hover and pressed states ease in rather than snap; reduced motion turns this off. */
+.button,
+.chip,
+.sample,
+.language-switch button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}

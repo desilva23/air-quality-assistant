@@ -4,6 +4,7 @@
 import type { Language } from "../i18n/language";
 import { LABELS, listPhrase } from "../i18n/labels";
 import { formatKg, formatRupees } from "./emissions";
+import { reductionPercent } from "./exposure";
 import type { Mask, PrivateVehicle } from "./household";
 import type { ImpactData } from "./impacts";
 import { formatClock } from "./time";
@@ -121,6 +122,40 @@ function remoteSavings(data: RemoteDay, language: Language): string[] {
       en ? `${formatRupees(data.rupees)} of petrol` : `${formatRupees(data.rupees)} பெட்ரோல்`,
     );
   return saved;
+}
+
+const UNITS: Record<Language, { co2: string; minutes: string }> = {
+  en: { co2: "kg CO₂", minutes: "min" },
+  ta: { co2: "கி.கி. CO₂", minutes: "நிமி." },
+};
+
+const cutFigure = (percent: number): string => `−${String(percent)}%`;
+const kgFigures = (kg: number | null, unit: string): string[] =>
+  kg === null ? [] : [`${formatKg(kg)} ${unit}`];
+const rupeeFigures = (rupees: number | null): string[] =>
+  rupees === null ? [] : [formatRupees(rupees)];
+
+/**
+ * The impact as one or two short figures for the plan to show large, such as
+ * "−58%", or "19 kg CO₂" and "₹880". The sentence beside them says what they mean.
+ */
+export function impactFigures(data: ImpactData, language: Language): string[] {
+  const unit = UNITS[language];
+  switch (data.id) {
+    case "shift-activity":
+    case "move-indoors":
+    case "mask":
+      return [cutFigure(data.cut)];
+    case "purifier":
+      return [cutFigure(reductionPercent(data.withoutPurifier, data.withPurifier))];
+    case "ventilate":
+      return [formatClock(data.at, language)];
+    case "commute-switch":
+    case "carpool":
+      return [...kgFigures(data.kg, unit.co2), ...rupeeFigures(data.rupees)];
+    case "remote-day":
+      return [`${String(data.minutes)} ${unit.minutes}`, ...kgFigures(data.kg, unit.co2)];
+  }
 }
 
 /** One sentence stating an impact and its number, in `language`. */

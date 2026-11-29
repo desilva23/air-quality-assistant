@@ -40,8 +40,10 @@ export function dayDose({ outdoorPm25, outdoorMinutes, mask, purifier }: DayChoi
   return { micrograms: Math.round(micrograms), cigarettes: cigarettesPerDay(micrograms / volume) };
 }
 
+type Travelled = Exclude<CommuteMode, "none">;
+
 export interface ModeCost {
-  mode: Exclude<CommuteMode, "none">;
+  mode: Travelled;
   kgPerWeek: number;
   /** Petrol cost a week, for petrol vehicles only. */
   rupeesPerWeek: number | null;
@@ -50,9 +52,30 @@ export interface ModeCost {
   openAir: boolean;
 }
 
-/** Every way to make a commute of `oneWayKm`, `daysPerWeek` times a week. */
-export function compareModes(oneWayKm: number, daysPerWeek: number): ModeCost[] {
-  return COMMUTE_MODES.filter((mode) => mode !== "none").map((mode) => {
+/** The longest one-way trip walking or cycling is listed for; beyond it, it isn't a daily option. */
+const PRACTICAL_KM: Partial<Record<CommuteMode, number>> = { walk: 5, cycle: 15 };
+
+/** The ways to travel that are too far to walk or cycle every day, unless it's the household's own. */
+export function tooFarModes(oneWayKm: number, yours: CommuteMode): CommuteMode[] {
+  return COMMUTE_MODES.filter(
+    (mode) => mode !== yours && oneWayKm > (PRACTICAL_KM[mode] ?? Infinity),
+  );
+}
+
+/**
+ * Every realistic way to make a commute of `oneWayKm`, `daysPerWeek` times a
+ * week. The household's own way is always listed.
+ */
+export function compareModes(
+  oneWayKm: number,
+  daysPerWeek: number,
+  yours: CommuteMode = "none",
+): ModeCost[] {
+  const tooFar = tooFarModes(oneWayKm, yours);
+  const listed = (mode: CommuteMode): mode is Travelled =>
+    mode !== "none" && !tooFar.includes(mode);
+  const modes = COMMUTE_MODES.filter(listed);
+  return modes.map((mode) => {
     const kgPerWeek = commuteKgPerDay(mode, oneWayKm) * daysPerWeek;
     return {
       mode,

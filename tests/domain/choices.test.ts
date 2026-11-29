@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareModes, dayDose } from "@/lib/domain/choices";
+import { compareModes, dayDose, tooFarModes } from "@/lib/domain/choices";
 
 describe("dayDose", () => {
   const today = { outdoorPm25: 150, outdoorMinutes: 60, mask: "none" as const, purifier: false };
@@ -19,7 +19,7 @@ describe("dayDose", () => {
 
 describe("compareModes", () => {
   it("costs every travel mode for the same trip", () => {
-    const modes = compareModes(15, 5);
+    const modes = compareModes(5, 5);
     expect(modes.map((m) => m.mode)).toEqual([
       "walk",
       "cycle",
@@ -29,17 +29,30 @@ describe("compareModes", () => {
       "metro",
       "car",
     ]);
-    const car = modes.find((m) => m.mode === "car");
-    expect(car?.kgPerWeek).toBeCloseTo(21);
-    expect(car?.rupeesPerWeek).toBeCloseTo(878, 0);
-    expect(car?.openAir).toBe(false);
     const walk = modes.find((m) => m.mode === "walk");
     expect(walk).toMatchObject({
       kgPerWeek: 0,
       rupeesPerWeek: null,
-      minutesPerDay: 360,
+      minutesPerDay: 120,
       openAir: true,
     });
     expect(modes.find((m) => m.mode === "auto")?.rupeesPerWeek).toBeNull();
+  });
+
+  it("leaves out walking and cycling when the trip is too far to make every day", () => {
+    const modes = compareModes(15, 5).map((m) => m.mode);
+    expect(modes).not.toContain("walk");
+    expect(modes).toContain("cycle");
+    expect(compareModes(20, 5).map((m) => m.mode)).not.toContain("cycle");
+    const car = compareModes(15, 5).find((m) => m.mode === "car");
+    expect(car?.kgPerWeek).toBeCloseTo(21);
+    expect(car?.rupeesPerWeek).toBeCloseTo(878, 0);
+    expect(car?.openAir).toBe(false);
+  });
+
+  it("always lists the household's own way to travel", () => {
+    expect(compareModes(20, 5, "cycle").map((m) => m.mode)).toContain("cycle");
+    expect(tooFarModes(20, "cycle")).toEqual(["walk"]);
+    expect(tooFarModes(3, "car")).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { AiEnvelope, PlanItem, PlanReply } from "@/lib/ai/contracts";
 import { PARTS_OF_DAY, type PartOfDay } from "@/lib/domain/household";
-import type { ImpactId } from "@/lib/domain/impacts";
+import type { ImpactFact, ImpactId } from "@/lib/domain/impacts";
 import type { PartForecast } from "@/lib/domain/situation";
 import { useLabels, useMessages } from "./i18n";
 import { Icon, type IconName } from "./Icon";
@@ -17,7 +17,7 @@ export interface PlanPanelProps {
 
 interface ItemListProps {
   items: PlanItem[];
-  impacts: ReadonlyMap<ImpactId, string>;
+  impacts: ReadonlyMap<ImpactId, ImpactFact>;
 }
 
 const PART_ICON: Record<PartOfDay, IconName> = {
@@ -37,12 +37,17 @@ const ItemList = memo(function ItemList({ items, impacts }: ItemListProps) {
             <p className="action">{item.action}</p>
             <p className="why">{item.why}</p>
             {impact && (
-              <p className="impact">
-                <Icon name="leaf" />
-                <span>
-                  <span className="impact-label">{plan.impact}</span> {impact}
-                </span>
-              </p>
+              <div className="impact">
+                {/* The sentence carries the same numbers, so screen readers hear them once. */}
+                <p className="impact-figures" aria-hidden="true">
+                  {impact.figures.map((figure) => (
+                    <span key={figure}>{figure}</span>
+                  ))}
+                </p>
+                <p className="impact-text">
+                  <span className="impact-label">{plan.impact}</span> {impact.text}
+                </p>
+              </div>
             )}
           </li>
         );
@@ -81,7 +86,7 @@ export const PlanPanel = memo(function PlanPanel({ envelope, parts }: PlanPanelP
   const { plan, facts } = envelope.data;
   const m = useMessages();
   const labels = useLabels();
-  const impacts = useMemo(() => new Map(facts.map((fact) => [fact.id, fact.text])), [facts]);
+  const impacts = useMemo(() => new Map(facts.map((fact) => [fact.id, fact])), [facts]);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {

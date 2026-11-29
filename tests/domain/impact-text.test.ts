@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { impactFigures } from "@/lib/domain/impact-text";
 import { impactFacts, type ImpactId } from "@/lib/domain/impacts";
 import { FAMILY, household, report } from "../support/fixtures";
 
@@ -51,5 +52,27 @@ describe("impact facts in Tamil", () => {
 
   it("default to English", () => {
     expect(textOf(impactFacts(FAMILY, report()), "carpool")).toMatch(/^Sharing the car/);
+  });
+});
+
+describe("impact figures", () => {
+  it("use Tamil units in Tamil", () => {
+    const facts = impactFacts(FAMILY, report(), "ta");
+    const figures = Object.fromEntries(facts.map((fact) => [fact.id, fact.figures]));
+    expect(figures["commute-switch"]).toEqual(["19 கி.கி. CO₂", "₹880"]);
+    expect(figures["remote-day"]).toEqual(["82 நிமி.", "4.2 கி.கி. CO₂"]);
+  });
+
+  it("leave out a figure the impact doesn't have", () => {
+    const autoSwitch = {
+      id: "commute-switch",
+      vehicle: "auto",
+      km: 8,
+      kg: 4,
+      rupees: null,
+    } as const;
+    expect(impactFigures(autoSwitch, "en")).toEqual(["4.0 kg CO₂"]);
+    const walkingDay = { id: "remote-day", minutes: 40, kg: null, rupees: null } as const;
+    expect(impactFigures(walkingDay, "en")).toEqual(["40 min"]);
   });
 });

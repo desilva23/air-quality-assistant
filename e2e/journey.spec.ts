@@ -73,9 +73,12 @@ test("the extra panels show nearby stations, a what-if and every way to commute"
     .scrollIntoViewIfNeeded();
 
   const choices = page.locator(".choices-card");
+  await expect(choices.getByText(/^An N95 and a purifier would cut your dose/)).toBeVisible();
   await choices.getByLabel("Mask you usually wear outside").selectOption({ label: "N95 or FFP2" });
+  await choices.getByLabel("We have an air purifier").check();
   await expect(choices.getByText(/^These choices cut your dose by/)).toBeVisible();
 
   await expect(page.getByRole("rowheader", { name: "Car (yours)" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "₹880" })).toBeVisible();
+  await expect(page.getByText("Left out as too far for a daily trip: Walk.")).toBeVisible();
 });

@@ -154,7 +154,10 @@ const ENGLISH_MESSAGES = {
       `About ${String(cigarettes)} cigarettes' worth of PM2.5 (${micrograms} µg breathed in today).`,
     asSet: "With these choices",
     baseline: "No mask, no purifier",
+    best: "With an N95 and a purifier",
     cut: (percent: number) => `These choices cut your dose by ${String(percent)}%.`,
+    couldCut: (percent: number) =>
+      `An N95 and a purifier would cut your dose by a further ${String(percent)}%.`,
   },
   commute: {
     heading: "Every way to make your commute",
@@ -169,6 +172,7 @@ const ENGLISH_MESSAGES = {
     yes: "Yes",
     no: "No",
     yours: "(yours)",
+    tooFar: (modes: string) => `Left out as too far for a daily trip: ${modes}.`,
   },
   ask: {
     heading: "Ask about today",

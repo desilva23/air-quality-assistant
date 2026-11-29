@@ -98,6 +98,10 @@ describe("PlanPanel", () => {
       screen.getByText(/cuts the PM2.5 you breathe during it by about 67%/),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Impact:").length).toBeGreaterThan(3);
+    // The figures repeat the sentence's numbers large, hidden from screen readers.
+    const figures = container.querySelector(".impact-figures");
+    expect(figures).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelectorAll(".impact-figures span").length).toBeGreaterThan(3);
     expect(await axeViolations(container)).toEqual([]);
   });
 
