@@ -47,6 +47,15 @@ describe("generateStructured", () => {
     expect(groqComplete).toHaveBeenCalledTimes(2);
   });
 
+  it("retries when the model couldn't generate JSON at all", async () => {
+    vi.mocked(groqComplete)
+      .mockReset()
+      .mockRejectedValueOnce(new AiResponseError("Groq couldn't generate JSON for the schema"))
+      .mockResolvedValueOnce('{"answer":"Yes"}');
+    await expect(generateStructured(request)).resolves.toEqual({ answer: "Yes" });
+    expect(groqComplete).toHaveBeenCalledTimes(2);
+  });
+
   it("doesn't retry a provider failure", async () => {
     vi.mocked(groqComplete).mockReset().mockRejectedValue(new Error("quota"));
     await expect(generateStructured(request)).rejects.toThrow("quota");

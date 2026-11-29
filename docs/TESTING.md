@@ -17,14 +17,14 @@ Last local run: 26 November 2026.
 | --- | --- | --- | --- |
 | Domain rules | `tests/domain` | 76 | Passed |
 | Air data clients and report | `tests/air` | 26 | Passed |
-| AI contracts, prompts, client and fallbacks | `tests/ai` | 37 | Passed |
+| AI contracts, prompts, client and fallbacks | `tests/ai` | 39 | Passed |
 | Route factories, guards, settings, stores, CSP | `tests/server` | 36 | Passed |
 | API routes and app shell | `tests/app` | 8 | Passed |
 | Browser client, saved settings, location | `tests/client` | 15 | Passed |
 | UI flows with axe | `tests/ui` | 41 | Passed |
 | English and Tamil wording | `tests/i18n` | 5 | Passed |
 | Project hygiene | `tests/quality` | 9 | Passed |
-| **Unit and integration total** | | **253** | **All passed** |
+| **Unit and integration total** | | **255** | **All passed** |
 | End to end in real Chromium | `e2e/` | 14 | All passed |
 
 | Coverage (`src/`) | Result | Enforced in CI |

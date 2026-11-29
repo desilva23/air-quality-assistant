@@ -18,7 +18,9 @@ const ReplySchema = z.object({
   ),
 });
 
-const ErrorBodySchema = z.object({ error: z.object({ message: z.string() }) });
+const ErrorBodySchema = z.object({
+  error: z.object({ message: z.string(), code: z.optional(z.string()) }),
+});
 
 /** OpenAI's open-weight GPT-OSS models on Groq: the large one plans, the small one answers. */
 const MODEL: Record<ModelTier, string> = {
@@ -51,11 +53,18 @@ function chatRequest(request: Completion) {
   };
 }
 
-/** Groq's own explanation of a failed request, trimmed, with the status. */
-function providerError(status: number, body: unknown): AiProviderError {
+/**
+ * Why the request failed, with Groq's own explanation trimmed. When the model
+ * couldn't produce JSON for the schema, that is a malformed reply rather than
+ * a provider failure, so the caller may try again.
+ */
+function failure(status: number, body: unknown): AiProviderError | AiResponseError {
   const parsed = ErrorBodySchema.safeParse(body);
   const detail = parsed.success ? `: ${parsed.data.error.message.slice(0, 200)}` : "";
-  return new AiProviderError(`Groq returned ${status}${detail}`, status);
+  if (parsed.data?.error.code === "json_validate_failed") {
+    return new AiResponseError(`Groq couldn't generate JSON for the schema${detail}`);
+  }
+  return new AiProviderError(`Groq returned ${String(status)}${detail}`, status);
 }
 
 /** The reply text, or an error saying why there wasn't any. */
@@ -78,6 +87,6 @@ export async function groqComplete(request: Completion, apiKey: string): Promise
     signal: request.signal,
   });
   const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw providerError(response.status, body);
+  if (!response.ok) throw failure(response.status, body);
   return contentOf(body);
 }

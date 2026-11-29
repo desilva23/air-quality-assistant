@@ -44,7 +44,7 @@ flowchart LR
 2. The route factory (`ai-route.ts` or `data-route.ts`) checks the origin and the rate limit, then (for AI) the content type and the streamed size, and then validates with Zod.
 3. A cache hit answers at once with `X-Cache: HIT`.
 4. **Air:** OpenAQ and Open-Meteo are fetched in parallel, and the result is validated and cached for 10 minutes. The stations route asks OpenAQ for the latest reading of the nearest stations in parallel, for the map.
-5. **Plan and questions:** the server assesses the situation, sends Groq the facts with a schema derived from the same Zod contract, then trims and validates the reply. A malformed reply is retried once.
+5. **Plan and questions:** the server assesses the situation, sends Groq the facts with a schema derived from the same Zod contract, then trims and validates the reply. A malformed reply, including JSON the model failed to generate, is retried once.
 6. If AI is off or fails, the built-in templates answer with the same contract, and the reply is labelled as built-in guidance.
 7. The browser validates every reply again before showing it.
 

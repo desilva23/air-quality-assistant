@@ -29,6 +29,11 @@ export interface StructuredRequest<S extends z.ZodMiniType> {
   timeoutMs: number;
 }
 
+/** A reply that came back, but not as the JSON the schema asks for. */
+function isMalformedReply(error: unknown): boolean {
+  return error instanceof AiResponseError || error instanceof SyntaxError;
+}
+
 /**
  * Asks Groq for JSON matching `schema`, then trims and validates the reply. A
  * malformed reply gets one retry; provider failures and timeouts don't, so a
@@ -42,21 +47,24 @@ export async function generateStructured<S extends z.ZodMiniType>(
   const { portable, full } = responseSchemas(request.schema);
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const text = await groqComplete(
-      {
-        name: request.name,
-        system: request.system,
-        prompt: request.prompt,
-        jsonSchema: portable,
-        tier: request.model,
-        temperature: request.temperature,
-        signal: AbortSignal.timeout(request.timeoutMs),
-      },
-      apiKey,
-    );
     try {
-      return request.schema.parse(fitToSchema(JSON.parse(text), full));
+      const text = await groqComplete(
+        {
+          name: request.name,
+          system: request.system,
+          prompt: request.prompt,
+          jsonSchema: portable,
+          tier: request.model,
+          temperature: request.temperature,
+          signal: AbortSignal.timeout(request.timeoutMs),
+        },
+        apiKey,
+      );
+      const parsed = request.schema.safeParse(fitToSchema(JSON.parse(text), full));
+      if (parsed.success) return parsed.data;
+      lastError = new AiResponseError("Model output did not match the schema");
     } catch (error) {
+      if (!isMalformedReply(error)) throw error;
       lastError = error;
     }
   }

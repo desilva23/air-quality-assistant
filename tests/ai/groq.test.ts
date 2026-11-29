@@ -59,6 +59,15 @@ describe("Groq client", () => {
     await expect(groqComplete(completion, "key")).rejects.toThrow("Groq returned 502");
   });
 
+  it("treats JSON the model couldn't generate as a malformed reply, not a provider failure", async () => {
+    stubFetch(() =>
+      json({ error: { message: "Failed to generate JSON.", code: "json_validate_failed" } }, 400),
+    );
+    const error = await groqComplete(completion, "key").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AiResponseError);
+    expect(error).toMatchObject({ message: expect.stringContaining("Failed to generate JSON") });
+  });
+
   it("reports an empty reply with its finish reason", async () => {
     stubFetch(() => reply("  ", "length"));
     await expect(groqComplete(completion, "key")).rejects.toThrow("finish_reason: length");
