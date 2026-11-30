@@ -46,7 +46,7 @@ test("every page gets a fresh nonce, and every script it serves carries it", asy
     const policy = response?.headers()["content-security-policy"] ?? "";
     expect(policy).toMatch(/script-src 'self' 'nonce-[\w+/=]+' 'strict-dynamic'/);
     const nonce = /'nonce-([\w+/=]+)'/.exec(policy)?.[1] ?? "missing";
-    const scripts = (await response?.text())?.match(/<script\b[^>]*>/g) ?? [];
+    const scripts = (await response?.text())?.match(/<script\b[^>]*>/gi) ?? [];
     expect(scripts.length).toBeGreaterThan(0);
     expect(scripts.filter((tag) => !tag.includes(`nonce="${nonce}"`))).toEqual([]);
     nonces.push(nonce);
