@@ -154,7 +154,7 @@ Add only these. All settings are read in `src/lib/server/config.ts`, and a blank
 
 ### Problem statement alignment
 
-Every phrase of the brief maps to a feature in [What it does](#what-it-does). Live data replaces generated numbers, as the challenge's expert asked. The four sample households let a reviewer see personalisation in one click, in English or Tamil.
+Every phrase of the brief maps to a feature in [What it does](#what-it-does). Live data replaces generated numbers, as the challenge's expert asked. The four sample households let a reviewer see personalisation in one click, in English or Tamil. Each requirement, with its code and tests, is traced in [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md).
 
 ### Code quality
 
@@ -164,13 +164,17 @@ Every phrase of the brief maps to a feature in [What it does](#what-it-does). Li
 - **Structure:** a pure domain layer, Zod contracts shared by server and browser, one typed client function per endpoint with typed error codes, and typed messages so the Tamil set can't miss a key.
 - **Enforcement:** a hygiene test suite checks all of this.
 
+Measurements are in [CODE_QUALITY.md](CODE_QUALITY.md).
+
 ### Security
 
 - **Keys and logging:** API keys are server-only, and the browser fetches data only from this site (`connect-src 'self'`); the one outside source is OpenStreetMap map images. User content is never logged.
 - **Every API request:** same-origin check, then a rate limit shared through Redis, then content-type and streaming size checks, then Zod validation. Errors leave as codes only.
 - **Pages:** a CSP with a per-request nonce and `strict-dynamic`, HSTS, `X-Frame-Options: DENY` and a strict Permissions-Policy. Zod runs without eval.
 - **Prompts:** user text is fenced as data, and the model may cite only computed facts.
-- **Repository:** CodeQL on every push, and [SECURITY.md](SECURITY.md).
+- **Repository:** CodeQL on every push.
+
+Each threat, its control and its test are in [SECURITY.md](SECURITY.md).
 
 ### Efficiency
 
@@ -180,13 +184,15 @@ Every phrase of the brief maps to a feature in [What it does](#what-it-does). Li
 - **Browser:** derived values are memoised, number inputs commit on blur, and the map, what-if and commute panels load only once there is air to show. Schemas use Zod Mini, so the browser gets only the checks it runs: page JavaScript fell from 235 to 168 KiB. English pages load three self-hosted Latin font files; the Tamil fonts load only when Tamil is on screen.
 - **Lighthouse on the live site (26 Nov 2026):** desktop 100 for performance, accessibility, best practices and SEO. Mobile performance 95–99 over five runs on simulated slow 4G (median 98, up from 93–96 before Zod Mini), and 100 for the other three.
 
+Details are in [EFFICIENCY.md](EFFICIENCY.md).
+
 ### Testing
 
 - **Unit and integration:** 255 Vitest tests across the domain, air data, AI, server, client, UI, language and hygiene suites. The gate is 100% statement, branch, function and line coverage, enforced in CI.
 - **Accessibility in tests:** axe runs in the component tests.
 - **Browser:** 14 Playwright tests on the production build cover the journeys, the map and simulators, the whole journey in Tamil, personalisation, persistence, CSP and headers, API refusals, axe in light and dark, and 320 px reflow.
 
-Details are in [docs/TESTING.md](docs/TESTING.md).
+Results are in [TESTING.md](TESTING.md), and suite-by-suite detail in [docs/TESTING.md](docs/TESTING.md).
 
 ### Accessibility
 
@@ -199,22 +205,23 @@ Details are in [docs/TESTING.md](docs/TESTING.md).
 - **Layout:** 44 px targets, and no sideways scroll at 320 px.
 - **Lighthouse accessibility:** 100 on mobile and desktop (live site, 26 Nov 2026).
 
-Details are in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+Results are in [ACCESSIBILITY.md](ACCESSIBILITY.md), and need-by-need detail in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 
 ## Evaluation criteria
 
 | Criterion | How it is addressed | Where to look |
 | --- | --- | --- |
-| Code quality | strictTypeChecked and SonarJS with zero findings; no casts, `any` or non-null assertions; files under 250 lines; pure domain; shared Zod contracts; typed errors | `src/lib/domain`, `src/lib/client/api.ts`, `eslint.config.mjs`, `tests/quality/hygiene.test.ts`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Code quality | strictTypeChecked and SonarJS with zero findings; no casts, `any` or non-null assertions; files under 250 lines, functions under 80, complexity at most 10; pure domain; shared Zod contracts; typed errors | [CODE_QUALITY.md](CODE_QUALITY.md), `eslint.config.mjs`, `tests/quality/hygiene.test.ts`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Security | Server-only keys, same-origin + shared rate limit + size cap + Zod on every route, CSP nonce, prompt fencing, code-only errors, CodeQL | [SECURITY.md](SECURITY.md), `src/proxy.ts`, `src/lib/server/` |
-| Efficiency | Redis cache with `X-Cache: HIT`, parallel upstream calls with timeouts, AI only on request, memoised and lazy UI, Zod Mini in the browser | `src/lib/server/stores.ts`, `src/lib/air/report.ts`, `src/components/AssistantApp.tsx`, `src/lib/zod.ts` |
-| Testing | 255 unit and integration tests, 100% coverage enforced, 14 Playwright tests with axe, including the whole journey in Tamil | [docs/TESTING.md](docs/TESTING.md), `tests/`, `e2e/` |
-| Accessibility | WCAG 2.2 AA target, axe in jsdom and Chromium (light and dark), reflow, preferences | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), `src/app/styles/preferences.css` |
-| Problem statement alignment | Live data for any town in India, personal routines, indoor tips, alternatives, computed impacts, a what-if simulator, and English and Tamil | [What it does](#what-it-does), `src/lib/domain/impacts.ts`, `src/lib/domain/choices.ts`, `src/lib/i18n` |
+| Efficiency | Redis cache with `X-Cache: HIT`, parallel upstream calls with timeouts, AI only on request, memoised and lazy UI, Zod Mini in the browser | [EFFICIENCY.md](EFFICIENCY.md), `src/lib/server/stores.ts`, `src/lib/air/report.ts`, `src/lib/zod.ts` |
+| Testing | 255 unit and integration tests, 100% coverage enforced, 14 Playwright tests with axe, including the whole journey in Tamil | [TESTING.md](TESTING.md), [docs/TESTING.md](docs/TESTING.md), `tests/`, `e2e/` |
+| Accessibility | WCAG 2.2 AA target, axe in jsdom and Chromium (light and dark), reflow, preferences | [ACCESSIBILITY.md](ACCESSIBILITY.md), [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), `src/app/styles/preferences.css` |
+| Problem statement alignment | Live data for any town in India, personal routines, indoor tips, alternatives, computed impacts, a what-if simulator, and English and Tamil | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md), [What it does](#what-it-does), `src/lib/domain/impacts.ts` |
 
 ## Docs
 
-[Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+- **One page per evaluation category:** [Code quality](CODE_QUALITY.md), [Security](SECURITY.md), [Efficiency](EFFICIENCY.md), [Testing](TESTING.md), [Accessibility](ACCESSIBILITY.md), [Problem statement alignment](PROBLEM_ALIGNMENT.md).
+- **Guides:** [Architecture](docs/ARCHITECTURE.md), [Testing in detail](docs/TESTING.md), [Accessibility in detail](docs/ACCESSIBILITY.md), [Deployment](docs/DEPLOYMENT.md), [Contributing](CONTRIBUTING.md).
 
 ## Limitations
 
